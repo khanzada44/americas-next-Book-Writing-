@@ -17,10 +17,128 @@
 .ph :where(img) { max-width: 100%; display: block; }
 .ph :where(a) { text-decoration: none; }
 
-.ph-wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+.ph-wrap { width: 100%; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
 .ph-sec { padding: 96px 0; }
 .ph-sec--cream { background: var(--ph-cream); }
-.ph-sec--navy { background: var(--ph-navy); color: #fff; }
+/* ===== How it works section =====
+   Paste at the END of components/home/home.css
+   (replace your old .ph-sec--navy block with this one). */
+
+/* background image + black overlay */
+.ph-sec--navy {
+  position: relative;
+  background-image: linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.75)),
+                    url('/assets/img/How-it-work.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  color: #ffffff;
+}
+
+
+.ph-steps { --step-time: 0.9s; }
+.ph-steps::before { display: none !important; } /* old static line */
+
+/* circle */
+.ph-step__n {
+  z-index: 1;
+  opacity: 0;
+  transform: scale(0.4);
+}
+.ph-steps.is-in .ph-step__n {
+  animation:
+    phStepPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--i) * var(--step-time)) forwards,
+    phStepGlow 2.6s ease-in-out calc(var(--i) * var(--step-time) + 0.5s) infinite;
+}
+
+/* title + text */
+.ph-step h3,
+.ph-step p {
+  opacity: 0;
+  transform: translateY(14px);
+}
+.ph-steps.is-in .ph-step h3,
+.ph-steps.is-in .ph-step p {
+  animation: phStepUp 0.55s ease-out forwards;
+}
+.ph-steps.is-in .ph-step h3 { animation-delay: calc(var(--i) * var(--step-time) + 0.2s); }
+.ph-steps.is-in .ph-step p  { animation-delay: calc(var(--i) * var(--step-time) + 0.3s); }
+
+/* connector line: from this circle to the next one */
+.ph-step__line {
+  position: absolute;
+  top: 33px;
+  left: calc(50% + 46px);
+  width: calc(100% + 24px - 92px); /* 24px = grid gap, 92px = both circles + rings */
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: visible;
+}
+.ph-step__line > span {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgba(50, 210, 181, 0.35), var(--ph-accent));
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+/* glowing dot at the tip of the line */
+.ph-step__line > span::after {
+  content: "";
+  position: absolute;
+  right: -4px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--ph-accent);
+  box-shadow: 0 0 12px 3px rgba(50, 210, 181, 0.8);
+  opacity: 0;
+}
+.ph-steps.is-in .ph-step__line > span {
+  animation: phStepLine 0.55s ease-in-out calc(var(--i) * var(--step-time) + 0.35s) forwards;
+}
+.ph-steps.is-in .ph-step__line > span::after {
+  animation: phStepDot 0.55s ease-in-out calc(var(--i) * var(--step-time) + 0.35s) forwards;
+}
+
+@keyframes phStepPop {
+  0%   { opacity: 0; transform: scale(0.4); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes phStepGlow {
+  0%, 100% { box-shadow: 0 0 0 8px rgba(50, 210, 181, 0.15); }
+  50%      { box-shadow: 0 0 0 14px rgba(50, 210, 181, 0.06), 0 0 28px rgba(50, 210, 181, 0.45); }
+}
+@keyframes phStepUp {
+  to { opacity: 1; transform: none; }
+}
+@keyframes phStepLine {
+  to { transform: scaleX(1); }
+}
+@keyframes phStepDot {
+  0%   { opacity: 0; }
+  15%  { opacity: 1; }
+  85%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* tablet / mobile: no horizontal line, steps still appear one by one */
+@media (max-width: 960px) {
+  .ph-step__line { display: none; }
+  .ph-steps { --step-time: 0.35s; }
+}
+
+/* users who turn off motion: show everything immediately */
+@media (prefers-reduced-motion: reduce) {
+  .ph-step__n,
+  .ph-step h3,
+  .ph-step p { opacity: 1 !important; transform: none !important; animation: none !important; }
+  .ph-step__line > span { transform: none !important; animation: none !important; }
+  .ph-step__line > span::after { display: none; }
+}
 .ph-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 
 /* type */
@@ -117,7 +235,7 @@
 .ph-about { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 64px; align-items: center; }
 .ph-about__media { position: relative; }
 .ph-about__media > img {
-  width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 50%;
+  width: 100%; aspect-ratio: 1 / 1; object-fit: cover;
   background: radial-gradient(circle at 50% 60%, #ffe39a, #ffd36b);
 }
 .ph-about__chip {
